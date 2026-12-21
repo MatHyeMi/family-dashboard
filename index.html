@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 집 대시보드</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#7cc8ff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>body{margin:0;background:#7cc8ff;font:18px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}form{background:#fff;border:3px solid #1d2433;border-radius:22px;padding:24px;display:grid;gap:12px;width:min(420px,90vw)}input,button{font-size:20px;padding:12px;border:2px solid #1d2433;border-radius:12px}button{background:#ff5a7a;color:#fff}#m{color:#c33;min-height:1em}</style></head>
+<body><p id="w">여는 중…</p><script>
+(async()=>{
+ const u=new URL(location.href),q=u.searchParams.get('k');
+ if(q){localStorage.setItem('fd.key',q);u.searchParams.delete('k');history.replaceState(null,'',u.pathname+u.search+u.hash)}
+ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ async function open(key){
+  const e=await (await fetch('app.enc',{cache:'no-cache'})).json();
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(key),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.s),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.i)},k,b64(e.c)));
+  document.open();document.write(html);document.close();
+ }
+ function ask(msg){document.body.innerHTML='<form><b style="font-size:22px">우리 집 대시보드</b><span>엄마가 알려 준 가족 비밀번호를 넣어 주세요.</span><input id="k" autocomplete="off"><span id="m"></span><button>들어가기</button></form>';
+  document.getElementById('m').textContent=msg||'';
+  document.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const v=document.getElementById('k').value.trim();if(!v)return;try{await open(v);localStorage.setItem('fd.key',v)}catch{ask('비밀번호가 맞지 않아요.')}}}
+ const key=localStorage.getItem('fd.key');
+ if(!key)return ask();
+ try{await open(key)}catch(err){localStorage.removeItem('fd.key');ask('비밀번호를 다시 넣어 주세요.')}
+})();
+</script></body></html>
