@@ -7,7 +7,7 @@
  if(q){localStorage.setItem('fd.key',q);u.searchParams.delete('k');history.replaceState(null,'',u.pathname+u.search+u.hash)}
  const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  async function open(key){
-  const e=await (await fetch('app.enc',{cache:'no-cache'})).json();
+  const e=await (await fetch('app.enc?t='+Date.now(),{cache:'no-store'})).json();
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(key),'PBKDF2',false,['deriveKey']);
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.s),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.i)},k,b64(e.c)));
