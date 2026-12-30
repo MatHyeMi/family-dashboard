@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><title>stt test</title><body style="font:16px sans-serif"><pre id="o">시작…</pre><script type="module">
+const o=document.getElementById('o'),log=s=>o.textContent+='\n'+s;const t0=performance.now();
+try{const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');T.env.allowLocalModels=false;log('lib ok '+Math.round(performance.now()-t0));
+let device='wasm';try{if(navigator.gpu&&await navigator.gpu.requestAdapter())device='webgpu'}catch{}log('device '+device);
+const asr=await T.pipeline('automatic-speech-recognition','Xenova/whisper-base.en',{device,dtype:device==='webgpu'?'fp32':'q8'});log('model ok '+Math.round(performance.now()-t0));
+const ac=new AudioContext({sampleRate:16000});const b=await ac.decodeAudioData(await (await fetch('test.m4a')).arrayBuffer());log('decoded '+b.duration.toFixed(2)+'s');
+const t1=performance.now();const r=await asr(b.getChannelData(0),{chunk_length_s:30,stride_length_s:5});log('TEXT: '+r.text+'  ('+Math.round(performance.now()-t1)+'ms)');log('DONE');
+}catch(e){log('ERR '+e)}
+</script>
